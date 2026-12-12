@@ -1,6 +1,6 @@
 // Chat UI Enhance — Orca の見た目と使い勝手の調整を UI Module Loader + UI Runtime 上で提供する。
 // Orca の起動時にこのワーカーが次を行う:
-//   1. 同梱 assets（chat-ui-enhance.js / .css）と module.json を ui-module-loader/modules/tomathinn.chat-ui-enhance/ へ配置（ダウングレード保護付き）
+//   1. 同梱 assets（chat-ui-enhance.js / .css）と module.json を ui-module-loader/modules/<pluginKey>/ へ配置（ダウングレード保護付き）
 //   2. 重要フックの互換性を検証し、非互換を検知した場合は自動で unpublish（自動復元オン時）
 //   3. No Worktree Mode が有効、または対象プロジェクトが制限対象なら新規ワークツリーの作成を拒否する
 import { createHash } from 'node:crypto'
@@ -9,8 +9,19 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const MODULE_VERSION = '2.0.0'
-const PLUGIN_KEY = 'tomathinn.chat-ui-enhance'
+const MODULE_VERSION = '2.0.1'
+// Orca installs workers under plugins/<registered key>/<content hash>/.
+// Git installs can use the repository owner instead of the manifest publisher.
+function registeredKey(root) {
+  const { id, publisher } = JSON.parse(fs.readFileSync(path.join(root, 'orca-plugin.json'), 'utf8'))
+  const parent = path.dirname(root)
+  const key = path.basename(parent)
+  if (path.basename(path.dirname(parent)) === 'plugins' &&
+      /^[a-f0-9]{64}$/i.test(path.basename(root)) &&
+      key.endsWith('.' + id) && key.length > id.length + 1) return key
+  return publisher + '.' + id
+}
+const PLUGIN_KEY = registeredKey(path.dirname(fileURLToPath(import.meta.url)))
 const SRC_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'assets')
 
 // Orca のインストール先（Orca.exe のあるフォルダ）

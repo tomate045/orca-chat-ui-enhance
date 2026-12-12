@@ -10,7 +10,7 @@
 //   7. 起動直後に使用量を 1 回取り直す（Orca が起動時に Codex の使用量を取り損ねるため）
 //   8. Chat Prompt Suggest 連携（ゴーストテキスト提案・Tab 確定・設定画面の動的モデル選択）
 (() => {
-  const __cueRun = () => {
+  const __cueRun = (moduleContext) => {
   const VERSION = '2026-12-12.3'
 
   // 画面の body ができてから動かす（このファイルは <head> の中で読み込まれるため、最初は body がない）
@@ -236,7 +236,7 @@
     const values = { ...DEFAULTS }
     const listeners = new Set()
     let prefsStopped = false, pendingSync = null
-    let resolvedPluginKey = null
+    let resolvedPluginKey = typeof moduleContext !== 'undefined' && moduleContext?.pluginKey?.endsWith('.' + PLUGIN_ID) ? moduleContext.pluginKey : null
     const getPref = (key) => values[key] !== false
     const applyRootFlags = () => {
       document.documentElement?.classList.toggle('cue-no-hover-actions', !getPref('enableHoverActions'))

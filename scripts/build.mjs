@@ -36,7 +36,7 @@ export function renderBundle() {
     '//   6. 設定の「使用量の表示形式」に、5. 用の書式を入れるボタンを置く',
     '//   7. 起動直後に使用量を 1 回取り直す（Orca が起動時に Codex の使用量を取り損ねるため）',
     '//   8. Chat Prompt Suggest 連携（ゴーストテキスト提案・Tab 確定・設定画面の動的モデル選択）',
-    '(() => {\n  const __cueRun = () => {',
+    '(() => {\n  const __cueRun = (moduleContext) => {',
     `  const VERSION = '${SCRIPT_VERSION}'`,
     '',
     '  // 画面の body ができてから動かす（このファイルは <head> の中で読み込まれるため、最初は body がない）',

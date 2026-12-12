@@ -25,7 +25,7 @@
     const values = { ...DEFAULTS }
     const listeners = new Set()
     let prefsStopped = false, pendingSync = null
-    let resolvedPluginKey = null
+    let resolvedPluginKey = typeof moduleContext !== 'undefined' && moduleContext?.pluginKey?.endsWith('.' + PLUGIN_ID) ? moduleContext.pluginKey : null
     const getPref = (key) => values[key] !== false
     const applyRootFlags = () => {
       document.documentElement?.classList.toggle('cue-no-hover-actions', !getPref('enableHoverActions'))
